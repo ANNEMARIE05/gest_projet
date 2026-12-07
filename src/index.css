@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8f9fd;
+    color: #14151f;
+  }
+
+  button,
+  select,
+  input,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* Subtle custom scrollbars for dashboard panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #dde1ee;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c5cbe0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature greeting gradient from reference design */
+.greeting-gradient-text {
+  background: linear-gradient(90deg, #2ec4b6 0%, #52a4de 52%, #7a77f5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Signature primary lavender-indigo button & sidebar card gradient */
+.klara-primary-gradient {
+  background: linear-gradient(135deg, #6b68f4 0%, #8e83f8 55%, #a99cfa 100%);
+}
+
+.klara-sidebar-card-gradient {
+  background: linear-gradient(160deg, #6d6af4 0%, #8c88f7 52%, #b9b7fc 100%);
+}
