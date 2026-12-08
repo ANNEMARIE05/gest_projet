@@ -12,6 +12,7 @@ import {
   Trash2,
   PanelLeftClose,
   PanelLeftOpen,
+  X,
 } from 'lucide-react';
 import { AppRoleMode, NavTab, NotificationItem, User } from '../types';
 import { Avatar } from './Avatar';
@@ -83,10 +84,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setNotifOpen(false);
     };
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('pointerdown', handleClickOutside);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [notifOpen]);
@@ -101,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const recentNotifications = notifications.slice(0, 6);
 
   return (
-    <header className="sticky top-0 z-30 h-[60px] bg-white/95 backdrop-blur-sm border-b border-[#ECEEF6] px-4 sm:px-7 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 h-[60px] bg-white/95 backdrop-blur-sm border-b border-[#ECEEF6] px-3 sm:px-7 flex items-center justify-between gap-2 sm:gap-4">
       {/* Left: Mobile Trigger + Desktop Sidebar Toggle + Breadcrumb */}
       <div className="flex items-center gap-2.5 min-w-0">
         <button
@@ -159,7 +160,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </form>
 
       {/* Right: Role Switcher + Notifications Dropdown + Primary Action + Profile */}
-      <div className="flex items-center gap-2.5 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <div className="hidden sm:inline-flex items-center p-0.5 bg-[#F4F5FB] border border-[#E8EAF3] rounded-lg">
           <button
             type="button"
@@ -207,32 +208,44 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 top-[46px] z-50 w-[340px] sm:w-[380px] bg-white rounded-xl border border-[#E6E8F2] shadow-[0_18px_48px_-14px_rgba(20,21,31,0.22)] overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#F0F1F7] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-[13.5px] font-bold text-[#14151F]">Notifications</h3>
+            <div className="fixed left-3 right-3 top-[66px] sm:absolute sm:left-auto sm:right-0 sm:top-[46px] z-50 w-auto sm:w-[380px] max-h-[calc(100dvh-82px)] flex flex-col bg-white rounded-xl border border-[#E6E8F2] shadow-[0_18px_48px_-14px_rgba(20,21,31,0.24)] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#F0F1F7] flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h3 className="text-[13.5px] font-bold text-[#14151F] truncate">
+                    Notifications
+                  </h3>
                   {unreadNotificationsCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-[#ECEBFF] text-[#5B58E6] text-[10.5px] font-bold tabular-nums">
+                    <span className="px-1.5 py-0.5 rounded-full bg-[#ECEBFF] text-[#5B58E6] text-[10.5px] font-bold tabular-nums shrink-0">
                       {unreadNotificationsCount}
                     </span>
                   )}
                 </div>
-                <button
-                  type="button"
-                  disabled={unreadNotificationsCount === 0}
-                  onClick={onMarkAllNotificationsRead}
-                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#6D6AF4] hover:text-[#4F46E5] disabled:opacity-40 cursor-pointer"
-                >
-                  <CheckCheck className="w-3.5 h-3.5" />
-                  Tout lire
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={unreadNotificationsCount === 0}
+                    onClick={onMarkAllNotificationsRead}
+                    className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#6D6AF4] hover:text-[#4F46E5] disabled:opacity-40 cursor-pointer whitespace-nowrap"
+                  >
+                    <CheckCheck className="w-3.5 h-3.5" />
+                    Tout lire
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNotifOpen(false)}
+                    aria-label="Fermer les notifications"
+                    className="sm:hidden p-1 rounded-lg text-[#8A8FA3] hover:bg-[#F3F4FA] hover:text-[#14151F] cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
-              <div className="max-h-[340px] overflow-y-auto divide-y divide-[#F3F4FA]">
+              <div className="flex-1 min-h-0 max-h-[340px] overflow-y-auto divide-y divide-[#F3F4FA]">
                 {recentNotifications.map((item) => (
                   <div
                     key={item.id}
-                    className={`px-4 py-3 flex items-start gap-3 transition-colors ${
+                    className={`px-3.5 sm:px-4 py-3 flex items-start gap-2.5 sm:gap-3 transition-colors ${
                       item.read ? 'bg-white hover:bg-[#FAFBFD]' : 'bg-[#FAF9FF] hover:bg-[#F3F2FF]'
                     }`}
                   >
@@ -259,13 +272,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="min-w-0 flex-1 text-left cursor-pointer"
                     >
                       <p
-                        className={`text-[12.5px] leading-snug ${
+                        className={`text-[12.5px] leading-snug break-words ${
                           item.read ? 'text-[#54586A] font-medium' : 'text-[#14151F] font-bold'
                         }`}
                       >
                         {item.title}
                       </p>
-                      <p className="text-[11.5px] text-[#6B7280] mt-0.5 line-clamp-2">
+                      <p className="text-[11.5px] text-[#6B7280] mt-0.5 line-clamp-2 break-words">
                         {item.message}
                       </p>
                       <p className="text-[10.5px] text-[#9CA3AF] mt-1 tabular-nums">
@@ -278,7 +291,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         type="button"
                         onClick={() => onToggleNotificationRead(item.id)}
                         title={item.read ? 'Marquer comme non lu' : 'Marquer comme lu'}
-                        className="p-1 rounded-md text-[#8A8FA3] hover:bg-[#ECEBFF] hover:text-[#5B58E6] cursor-pointer"
+                        className="p-1.5 sm:p-1 rounded-md text-[#8A8FA3] hover:bg-[#ECEBFF] hover:text-[#5B58E6] cursor-pointer"
                       >
                         {item.read ? (
                           <BellOff className="w-3.5 h-3.5" />
@@ -290,7 +303,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         type="button"
                         onClick={() => onDeleteNotification(item.id)}
                         title="Supprimer"
-                        className="p-1 rounded-md text-[#8A8FA3] hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer"
+                        className="p-1.5 sm:p-1 rounded-md text-[#8A8FA3] hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -305,7 +318,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
 
-              <div className="px-4 py-2.5 border-t border-[#F0F1F7] bg-[#FAFBFD] flex justify-center">
+              <div className="px-4 py-2.5 border-t border-[#F0F1F7] bg-[#FAFBFD] flex justify-center shrink-0">
                 <button
                   type="button"
                   onClick={() => {

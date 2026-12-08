@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ShieldCheck, Check, Save, Search } from 'lucide-react';
+import { ShieldCheck, Check, Save, Search, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { Permission, PermissionCategory, Profile, User } from '../types';
 import { Avatar } from './Avatar';
 import { Pagination } from './Pagination';
@@ -12,6 +12,11 @@ interface ProfileViewProps {
     userId: string,
     updates: Pick<User, 'firstName' | 'lastName' | 'jobTitle' | 'department'>
   ) => void;
+  onChangePassword: (
+    userId: string,
+    currentPassword: string,
+    newPassword: string
+  ) => { ok: true } | { ok: false; error: string };
 }
 
 const CATEGORIES: PermissionCategory[] = ['Utilisateurs', 'Profils', 'Projets', 'Tâches', 'Système'];
@@ -21,12 +26,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   profile,
   permissions,
   onSaveProfileInfo,
+  onChangePassword,
 }) => {
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
   const [jobTitle, setJobTitle] = useState(user.jobTitle);
   const [department, setDepartment] = useState(user.department);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
 
   const [permSearch, setPermSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<PermissionCategory | 'ALL'>('ALL');
@@ -38,6 +53,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setLastName(user.lastName);
     setJobTitle(user.jobTitle);
     setDepartment(user.department);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordError(null);
+    setPasswordSuccess(false);
   }, [user]);
 
   const userPermissions = useMemo(() => {
@@ -67,6 +87,41 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     });
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2500);
+  };
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError(null);
+    setPasswordSuccess(false);
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError('Veuillez remplir tous les champs de mot de passe.');
+      return;
+    }
+    if (newPassword.length < 6) {
+      setPasswordError('Le nouveau mot de passe doit contenir au moins 6 caractères.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('La confirmation ne correspond pas au nouveau mot de passe.');
+      return;
+    }
+    if (newPassword === currentPassword) {
+      setPasswordError('Le nouveau mot de passe doit être différent de l’actuel.');
+      return;
+    }
+
+    const result = onChangePassword(user.id, currentPassword, newPassword);
+    if (!result.ok) {
+      setPasswordError(result.error);
+      return;
+    }
+
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordSuccess(true);
+    setTimeout(() => setPasswordSuccess(false), 3000);
   };
 
   return (
@@ -145,6 +200,165 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             >
               <Save className="w-3.5 h-3.5" />
               Enregistrer
+            </button>
+          </div>
+        </form>
+
+        {/* Password Modification Form */}
+        <form
+          onSubmit={handlePasswordSubmit}
+          noValidate
+          className="bg-white rounded-lg border border-[#E9ECF4] p-5 space-y-4"
+        >
+          <div className="pb-3 border-b border-[#F0F1F7]">
+            <h3 className="text-[15px] font-bold text-[#14151F] flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#6D6AF4]" />
+              Sécurité & Mot de passe
+            </h3>
+            <p className="text-[12.5px] text-[#6B7280] mt-0.5">
+              Modifiez votre mot de passe de connexion à votre espace Klara.
+            </p>
+          </div>
+
+          {passwordError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-medium"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{passwordError}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label
+                htmlFor="profile-current-password"
+                className="block text-xs font-semibold text-[#54586A] mb-1.5"
+              >
+                Mot de passe actuel
+              </label>
+              <div className="relative">
+                <input
+                  id="profile-current-password"
+                  type={showCurrentPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(e) => {
+                    setCurrentPassword(e.target.value);
+                    if (passwordError) setPasswordError(null);
+                  }}
+                  placeholder="••••••••"
+                  className="w-full pl-3.5 pr-9 py-2 text-sm bg-[#F8F9FD] border border-[#E6E8F2] rounded-lg focus:outline-none focus:border-[#6D6AF4] focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPassword((v) => !v)}
+                  aria-label={
+                    showCurrentPassword
+                      ? 'Masquer le mot de passe actuel'
+                      : 'Afficher le mot de passe actuel'
+                  }
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8A8FA3] hover:text-[#3F4354] cursor-pointer"
+                >
+                  {showCurrentPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-new-password"
+                className="block text-xs font-semibold text-[#54586A] mb-1.5"
+              >
+                Nouveau mot de passe
+              </label>
+              <div className="relative">
+                <input
+                  id="profile-new-password"
+                  type={showNewPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    if (passwordError) setPasswordError(null);
+                  }}
+                  placeholder="6 caractères minimum"
+                  className="w-full pl-3.5 pr-9 py-2 text-sm bg-[#F8F9FD] border border-[#E6E8F2] rounded-lg focus:outline-none focus:border-[#6D6AF4] focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((v) => !v)}
+                  aria-label={
+                    showNewPassword
+                      ? 'Masquer le nouveau mot de passe'
+                      : 'Afficher le nouveau mot de passe'
+                  }
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8A8FA3] hover:text-[#3F4354] cursor-pointer"
+                >
+                  {showNewPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-confirm-password"
+                className="block text-xs font-semibold text-[#54586A] mb-1.5"
+              >
+                Confirmer le mot de passe
+              </label>
+              <div className="relative">
+                <input
+                  id="profile-confirm-password"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    if (passwordError) setPasswordError(null);
+                  }}
+                  placeholder="••••••••"
+                  className="w-full pl-3.5 pr-9 py-2 text-sm bg-[#F8F9FD] border border-[#E6E8F2] rounded-lg focus:outline-none focus:border-[#6D6AF4] focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((v) => !v)}
+                  aria-label={
+                    showConfirmPassword
+                      ? 'Masquer la confirmation'
+                      : 'Afficher la confirmation'
+                  }
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8A8FA3] hover:text-[#3F4354] cursor-pointer"
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-xs font-medium text-[#0E6E68]">
+              {passwordSuccess ? 'Mot de passe mis à jour avec succès.' : ''}
+            </span>
+            <button
+              type="submit"
+              className="klara-primary-gradient text-white px-5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shadow-[0_6px_16px_-4px_rgba(109,106,244,0.45)] cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              Mettre à jour le mot de passe
             </button>
           </div>
         </form>

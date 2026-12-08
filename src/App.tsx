@@ -703,6 +703,32 @@ export default function App() {
     logHistory('Profil personnel mis à jour', 'UTILISATEUR', `${updates.firstName} ${updates.lastName}`, 'Informations personnelles actualisées.');
   };
 
+  const handleChangePassword = (
+    userId: string,
+    currentPwd: string,
+    newPwd: string
+  ): { ok: true } | { ok: false; error: string } => {
+    const target = users.find((u) => u.id === userId);
+    if (!target) {
+      return { ok: false, error: 'Utilisateur introuvable.' };
+    }
+    const expectedPassword = target.password || DEFAULT_DEMO_PASSWORD;
+    if (currentPwd !== expectedPassword) {
+      return { ok: false, error: 'Le mot de passe actuel est incorrect.' };
+    }
+    setUsers((prev) =>
+      prev.map((u) => (u.id === userId ? { ...u, password: newPwd } : u))
+    );
+    logHistory(
+      'Mot de passe modifié',
+      'UTILISATEUR',
+      `${target.firstName} ${target.lastName}`,
+      'Le mot de passe du compte a été modifié depuis Mon Profil.'
+    );
+    showToast('Mot de passe mis à jour.');
+    return { ok: true };
+  };
+
   const handleLogin = (
     email: string,
     password: string,
@@ -1018,6 +1044,7 @@ export default function App() {
               profile={profiles.find((p) => p.id === currentUser.profileId)}
               permissions={INITIAL_PERMISSIONS}
               onSaveProfileInfo={handleSaveProfileInfo}
+              onChangePassword={handleChangePassword}
             />
           )}
         </main>
